@@ -5,6 +5,8 @@ import com.wikipedia.articles.models.Article;
 import com.wikipedia.articles.services.ArticleService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import com.wikipedia.articles.dto.ArticleUpdateRequest;
+import jakarta.validation.Valid;
 
 import java.util.List;
 import java.util.Map;
@@ -37,12 +39,14 @@ public class ArticleController {
     @PutMapping("/articles/{id}")
     public Article updateArticle(
             @PathVariable Long id,
-            @RequestBody Map<String, Object> updates
+            @Valid @RequestBody ArticleUpdateRequest request
     ) {
-        Integer grade = (Integer) updates.get("grade");
-        String comment = (String) updates.get("comment");
-
-        return articleService.updateArticle(id, grade, comment);
+        return articleService.updateArticle(
+                id,
+                request.getGrade(),
+                request.getComment(),
+                request.getCategoryId()
+        );
     }
     // --- end
 

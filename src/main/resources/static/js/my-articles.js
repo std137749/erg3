@@ -1,31 +1,62 @@
 const resultsDiv = document.getElementById('results');
 const articleTemplate = document.getElementById('articleTemplate');
 
-const editModal = document.getElementById("editModal");
-const editGradeInput = document.getElementById("editGrade");
-const editCommentInput = document.getElementById("editComment");
-const cancelEditBtn = document.getElementById("cancelEdit");
-const saveEditBtn = document.getElementById("saveEdit");
+const modal = document.getElementById('saveModal');
+const modalTitle = document.getElementById('modalTitle');
+const cancelBtn = document.getElementById('cancelSave');
+const confirmBtn = document.getElementById('confirmSave');
 
-let currentEditingArticle = null;
-let currentEditingElement = null;
+const categorySelect = document.getElementById('categorySelect');
+const commentsInput = document.getElementById('commentsInput');
+const starButtons = document.querySelectorAll('#gradeStars .star');
 
-document.addEventListener("DOMContentLoaded", loadMyArticles);
+let selectedGrade = 1;
+let editingArticle = null;
+let editingElement = null;
+
+/* =========================
+   INITIAL LOAD
+========================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadCategories();
+    await loadMyArticles();
+});
+
+/* =========================
+   LOAD CATEGORIES
+========================= */
+
+async function loadCategories() {
+    try {
+        const response = await axios.get('/api/categories');
+        const categories = response.data;
+
+        categorySelect.innerHTML = '<option value="">Select category</option>';
+
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat.id;
+            option.textContent = cat.title;
+            categorySelect.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Error loading categories:", error);
+    }
+}
+
+/* =========================
+   LOAD ARTICLES
+========================= */
 
 async function loadMyArticles() {
-
-    resultsDiv.innerHTML = '<div class="loader"></div>';
 
     try {
         const response = await axios.get('/api/articles');
         const articles = response.data;
 
         resultsDiv.innerHTML = '';
-
-        if (!articles || articles.length === 0) {
-            resultsDiv.innerHTML = '<p>No saved articles yet.</p>';
-            return;
-        }
 
         articles.forEach(article => {
 
@@ -40,15 +71,24 @@ async function loadMyArticles() {
 
             const editBtn = clone.querySelector(".edit-button");
 
-           editBtn.addEventListener("click", () => {
-               currentEditingArticle = article;
-               currentEditingElement = articleElement;
+            editBtn.addEventListener("click", () => {
+                editingArticle = article;
+                editingElement = articleElement;
 
-               editGradeInput.value = article.grade ?? 1;
-               editCommentInput.value = article.comments ?? "";
+                modalTitle.textContent = "Edit Article";
+                confirmBtn.textContent = "Update";
 
-               editModal.classList.remove("hidden");
-           });
+                commentsInput.value = article.comments ?? '';
+                selectedGrade = article.grade ?? 1;
+                updateStarDisplay();
+
+                // 🔥 Pre-select current category
+                if (article.category) {
+                    categorySelect.value = article.category.id;
+                }
+
+                modal.classList.remove('hidden');
+            });
 
             resultsDiv.appendChild(clone);
         });
@@ -58,38 +98,80 @@ async function loadMyArticles() {
     }
 }
 
-cancelEditBtn.addEventListener("click", () => {
-    editModal.classList.add("hidden");
-});
+/* =========================
+   UPDATE ARTICLE
+========================= */
 
-saveEditBtn.addEventListener("click", async () => {
+confirmBtn.addEventListener('click', async () => {
 
-    if (!currentEditingArticle) return;
+    if (!editingArticle) return;
 
-    const updatedGrade = Number(editGradeInput.value);
-    const updatedComment = editCommentInput.value.trim();
+    const updatedComment = commentsInput.value.trim();
+    const updatedGrade = selectedGrade;
+    const updatedCategoryId = categorySelect.value;
+
+    if (!updatedCategoryId) {
+        alert("Please select a category.");
+        return;
+    }
 
     try {
         const response = await axios.put(
-            `/api/articles/${currentEditingArticle.id}`,
+            `/api/articles/${editingArticle.id}`,
             {
                 grade: updatedGrade,
-                comment: updatedComment
+                comment: updatedComment,
+                categoryId: Number(updatedCategoryId)
             }
         );
 
-        const updatedArticle = response.data;
+        const updated = response.data;
 
-        // Update UI
-        currentEditingElement.querySelector(".article-comments").textContent = updatedArticle.comments;
-        currentEditingElement.querySelector(".article-grade").innerHTML = renderStars(updatedArticle.grade);
+        editingArticle.grade = updated.grade;
+        editingArticle.comments = updated.comments;
+        editingArticle.category = updated.category;
 
-        editModal.classList.add("hidden");
+        // Update UI instantly
+        editingElement.querySelector('.article-comments').textContent = updated.comments;
+        editingElement.querySelector('.article-grade').innerHTML = renderStars(updated.grade);
+        editingElement.querySelector('.article-category').textContent = updated.category?.title ?? '';
+
+        closeModal();
 
     } catch (error) {
         alert("Update failed: " + error.message);
     }
 });
+
+/* =========================
+   MODAL CLOSE
+========================= */
+
+cancelBtn.addEventListener('click', closeModal);
+window.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+function closeModal() {
+    modal.classList.add('hidden');
+    editingArticle = null;
+    editingElement = null;
+}
+
+/* =========================
+   STAR LOGIC
+========================= */
+
+starButtons.forEach(star => {
+    star.addEventListener('click', () => {
+        selectedGrade = parseInt(star.dataset.value);
+        updateStarDisplay();
+    });
+});
+
+function updateStarDisplay() {
+    starButtons.forEach(star =>
+        star.classList.toggle('selected', parseInt(star.dataset.value) <= selectedGrade)
+    );
+}
 
 function renderStars(grade) {
     let stars = '';

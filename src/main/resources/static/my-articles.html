@@ -7,19 +7,30 @@
     <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
-<div id="editModal" class="modal hidden">
+<div id="saveModal" class="modal hidden">
     <div class="modal-content">
-        <h2>Edit Article</h2>
+        <h2 id="modalTitle">Save Article</h2>
+
+        <label for="categorySelect">Category</label>
+        <select id="categorySelect" required>
+            <option value="">Select category</option>
+        </select>
+
+        <label for="commentsInput">Comments</label>
+        <textarea id="commentsInput" rows="5"></textarea>
 
         <label>Grade</label>
-        <input type="number" id="editGrade" min="1" max="5">
-
-        <label>Comment</label>
-        <textarea id="editComment"></textarea>
+        <div id="gradeStars" class="star-container">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+        </div>
 
         <div class="modal-buttons">
-            <button id="cancelEdit">Cancel</button>
-            <button id="saveEdit">Save</button>
+            <button type="button" id="cancelSave">Cancel</button>
+            <button type="button" id="confirmSave">Save</button>
         </div>
     </div>
 </div>
@@ -54,7 +65,9 @@
                 </p>
             </div>
 
-            <button class="edit-button">Edit</button>
+            <button class="article-action-button edit-button">
+                Edit
+            </button>
         </div>
     </div>
 </template>

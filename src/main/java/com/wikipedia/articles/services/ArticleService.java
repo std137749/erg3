@@ -191,12 +191,19 @@ public class ArticleService {
         return articleRepository.findAll();
     }
 
-    public Article updateArticle(Long id, Integer grade, String comment) {
+    public Article updateArticle(Long id, Integer grade, String comment, Long categoryId) {
+
         Article article = articleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Article not found"));
 
         article.setGrade(grade);
         article.setComments(comment);
+
+        if (categoryId != null) {
+            Category category = categoryRepository.findById(categoryId)
+                    .orElseThrow(() -> new RuntimeException("Category not found"));
+            article.setCategory(category);
+        }
 
         return articleRepository.save(article);
     }
