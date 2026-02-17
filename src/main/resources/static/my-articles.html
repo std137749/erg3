@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Articles</title>
+    <link rel="stylesheet" href="/css/search.css">
+    <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<div id="editModal" class="modal hidden">
+    <div class="modal-content">
+        <h2>Edit Article</h2>
+
+        <label>Grade</label>
+        <input type="number" id="editGrade" min="1" max="5">
+
+        <label>Comment</label>
+        <textarea id="editComment"></textarea>
+
+        <div class="modal-buttons">
+            <button id="cancelEdit">Cancel</button>
+            <button id="saveEdit">Save</button>
+        </div>
+    </div>
+</div>
+<body>
+
+<header class="main-header">
+    <nav class="header-nav">
+        <a href="/search.html" class="header-link">Search</a>
+        <a href="/categories.html" class="header-link">Categories</a>
+    </nav>
+</header>
+
+<h1>My Saved Articles 📚</h1>
+
+<div class="results" id="results"></div>
+
+<template id="articleTemplate">
+    <div class="article">
+        <div class="article-info">
+            <h3 class="article-title"></h3>
+            <p class="article-snippet"></p>
+
+            <div class="article-extra">
+                <p><strong>Comments:</strong>
+                    <span class="article-comments"></span>
+                </p>
+                <p><strong>Grade:</strong>
+                    <span class="article-grade"></span>
+                </p>
+                <p><strong>Category:</strong>
+                    <span class="article-category"></span>
+                </p>
+            </div>
+
+            <button class="edit-button">Edit</button>
+        </div>
+    </div>
+</template>
+
+<script src="/js/my-articles.js"></script>
+
+</body>
+</html>
